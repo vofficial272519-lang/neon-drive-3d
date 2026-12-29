@@ -8,7 +8,7 @@
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
     html, body {
       margin: 0; padding: 0; width: 100%; height: 100%;
-      overflow: hidden; background: #070512; font-family: system-ui, -apple-system, sans-serif;
+      overflow: hidden; background: #060314; font-family: system-ui, -apple-system, sans-serif;
       color: #fff; touch-action: none;
     }
     canvas { display: block; width: 100%; height: 100%; touch-action: none; }
@@ -18,13 +18,18 @@
       pointer-events: none; z-index: 10; gap: 8px;
     }
     .panel {
-      background: rgba(12, 10, 28, 0.76); border: 1px solid rgba(0, 245, 255, 0.35);
-      border-radius: 12px; padding: 8px 12px; backdrop-filter: blur(6px);
-      font-size: 13px; line-height: 1.35;
+      background: rgba(10, 8, 26, 0.72); border: 1px solid rgba(0, 245, 255, 0.38);
+      border-radius: 14px; padding: 9px 13px; backdrop-filter: blur(8px);
+      font-size: 13px; line-height: 1.38; box-shadow: 0 8px 28px rgba(0,0,0,0.35);
     }
-    .accent { color: #00f5ff; font-weight: 700; }
-    .warn { color: #ff2a85; font-weight: 700; }
-    #nitroBarWrap { width: 120px; height: 8px; background: rgba(255,255,255,0.14); border-radius: 999px; overflow: hidden; margin-top: 4px; }
+    .accent { color: #00f5ff; font-weight: 800; }
+    .warn { color: #ff2a85; font-weight: 800; }
+    .badge {
+      display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px;
+      font-size: 10px; font-weight: 800; background: rgba(255, 42, 133, 0.22); color: #ff8ec0;
+      border: 1px solid rgba(255, 42, 133, 0.5);
+    }
+    #nitroBarWrap { width: 126px; height: 8px; background: rgba(255,255,255,0.14); border-radius: 999px; overflow: hidden; margin-top: 4px; }
     #nitroBar { height: 100%; width: 100%; background: linear-gradient(90deg, #00f5ff, #ff2a85); transition: width 0.06s linear; }
     #controls {
       position: fixed; left: 0; right: 0; bottom: 16px;
@@ -32,4 +37,358 @@
       padding: 0 16px; z-index: 12; pointer-events: none;
     }
     .steer-group { display: flex; gap: 12px; pointer-events: auto; }
-    .action-group { display: flex; flex-direction: column; gap: 10px; align-items:
+    .action-group { display: flex; flex-direction: column; gap: 10px; align-items: flex-end; pointer-events: auto; }
+    .btn-touch {
+      border: 1.5px solid rgba(0, 245, 255, 0.72); background: rgba(13, 11, 34, 0.78);
+      color: #fff; border-radius: 18px; font-weight: 900; touch-action: none;
+      display: grid; place-items: center; backdrop-filter: blur(6px);
+      box-shadow: 0 0 18px rgba(0, 245, 255, 0.2);
+    }
+    .btn-touch.active { transform: scale(0.94); background: rgba(0, 245, 255, 0.3); }
+    .btn-steer { width: 76px; height: 76px; font-size: 26px; }
+    .btn-nitro { width: 108px; height: 64px; font-size: 14px; border-color: #ff2a85; box-shadow: 0 0 20px rgba(255, 42, 133, 0.35); }
+    .btn-brake { width: 108px; height: 52px; font-size: 13px; border-color: #ffd166; color: #ffd166; }
+    .overlay {
+      position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+      background: rgba(5, 3, 15, 0.68); backdrop-filter: blur(9px); z-index: 20; padding: 20px;
+    }
+    .overlay.hidden { display: none; }
+    .card {
+      width: 100%; max-width: 420px; background: rgba(15, 12, 36, 0.94);
+      border: 1px solid rgba(0, 245, 255, 0.45); border-radius: 22px;
+      padding: 24px; text-align: center; box-shadow: 0 24px 70px rgba(0,0,0,0.65);
+    }
+    h1 { margin: 0 0 6px; font-size: 31px; letter-spacing: 2px; color: #00f5ff; text-shadow: 0 0 22px rgba(0,245,255,0.45); }
+    .subtitle { margin: 0 0 18px; color: #c4bfe6; font-size: 13px; }
+    .diff-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 18px; }
+    .diff-btn {
+      padding: 12px 6px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.05); color: #fff; font-weight: 800; cursor: pointer; font-size: 12px;
+    }
+    .diff-btn.selected { border-color: #ff2a85; background: rgba(255, 42, 133, 0.25); color: #ff9bc7; }
+    .primary-btn {
+      width: 100%; padding: 14px; border: none; border-radius: 14px;
+      background: linear-gradient(90deg, #00f5ff, #ff2a85); color: #070512;
+      font-weight: 900; font-size: 16px; letter-spacing: 1px; cursor: pointer;
+    }
+    .secondary-btn {
+      width: 100%; padding: 11px; margin-top: 10px; border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.25); background: transparent; color: #fff;
+      font-weight: 700; cursor: pointer;
+    }
+    .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 14px 0 18px; }
+    .stat { background: rgba(255,255,255,0.05); border-radius: 12px; padding: 10px; }
+  </style>
+</head>
+<body>
+  <div id="hud">
+    <div class="panel">
+      <div>PUNTI: <span id="scoreEl" class="accent">0</span><span id="diffBadge" class="badge">INSANE</span></div>
+      <div>DIST: <span id="distEl">0m</span> · RECORD: <span id="bestEl" class="accent">0</span></div>
+      <div>SCUDI: <span id="shieldsEl" class="warn">●●</span></div>
+    </div>
+    <div class="panel">
+      <div>VEL: <span id="speedEl" class="accent">0</span> km/h</div>
+      <div id="nitroLabel">NITRO</div>
+      <div id="nitroBarWrap"><div id="nitroBar"></div></div>
+    </div>
+  </div>
+
+  <div id="controls">
+    <div class="steer-group">
+      <button id="btnLeft" class="btn-touch btn-steer" type="button">◀</button>
+      <button id="btnRight" class="btn-touch btn-steer" type="button">▶</button>
+    </div>
+    <div class="action-group">
+      <button id="btnNitro" class="btn-touch btn-nitro" type="button">NITRO</button>
+      <button id="btnBrake" class="btn-touch btn-brake" type="button">BRK</button>
+    </div>
+  </div>
+
+  <div id="startOverlay" class="overlay">
+    <div class="card">
+      <h1>NEON DRIVE 3D</h1>
+      <p class="subtitle">AI con frecce · Barriere laser · Nitro overheat</p>
+      <div class="diff-row">
+        <button class="diff-btn" data-diff="HARD" type="button">HARD</button>
+        <button class="diff-btn selected" data-diff="INSANE" type="button">INSANE</button>
+        <button class="diff-btn" data-diff="IMPOSSIBLE" type="button">IMPOSSIBLE</button>
+      </div>
+      <button id="startBtn" class="primary-btn" type="button">GIOCA</button>
+    </div>
+  </div>
+
+  <div id="gameoverOverlay" class="overlay hidden">
+    <div class="card">
+      <h1 class="warn">GAME OVER</h1>
+      <p id="goReason" class="subtitle">Impatto fatale</p>
+      <div class="stats">
+        <div class="stat"><div class="subtitle" style="margin:0">PUNTI</div><div id="goScore" class="accent" style="font-size:20px">0</div></div>
+        <div class="stat"><div class="subtitle" style="margin:0">DISTANZA</div><div id="goDist" style="font-size:20px;font-weight:700">0m</div></div>
+      </div>
+      <button id="retryBtn" class="primary-btn" type="button">RIPROVA</button>
+      <button id="menuBtn" class="secondary-btn" type="button">MENU</button>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'https://unpkg.com/three@0.169.0/build/three.module.js';
+
+    const DIFFS = {
+      HARD:       { baseSpeed: 135, ramp: 3.4, shields: 2, spawnRate: 0.72, laneSwitchChance: 0.25, laserChance: 0.16 },
+      INSANE:     { baseSpeed: 165, ramp: 4.8, shields: 2, spawnRate: 0.52, laneSwitchChance: 0.48, laserChance: 0.26 },
+      IMPOSSIBLE: { baseSpeed: 198, ramp: 6.5, shields: 1, spawnRate: 0.36, laneSwitchChance: 0.72, laserChance: 0.36 }
+    };
+    const LANES = [-5.4, -1.8, 1.8, 5.4];
+
+    let difficulty = 'INSANE';
+    let state = 'menu';
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x070418);
+    scene.fog = new THREE.FogExp2(0x120628, 0.0095);
+
+    const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 320);
+    camera.position.set(0, 4.9, 11.2);
+    camera.lookAt(0, 1.4, -22);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.18;
+    document.body.prepend(renderer.domElement);
+
+    // Luci
+    scene.add(new THREE.HemisphereLight(0xff77c8, 0x160b33, 1.25));
+    const dirLight = new THREE.DirectionalLight(0x00f5ff, 1.6);
+    dirLight.position.set(12, 22, 14);
+    scene.add(dirLight);
+    const sunLight = new THREE.PointLight(0xff2a85, 3.2, 180);
+    sunLight.position.set(0, 18, -145);
+    scene.add(sunLight);
+
+    // Sole synthwave a strisce su canvas
+    const sunCanvas = document.createElement('canvas');
+    sunCanvas.width = 512; sunCanvas.height = 512;
+    const sctx = sunCanvas.getContext('2d');
+    const sunGrad = sctx.createLinearGradient(0, 0, 0, 512);
+    sunGrad.addColorStop(0, '#ffe66d');
+    sunGrad.addColorStop(0.55, '#ff2a85');
+    sunGrad.addColorStop(1, '#5a189a');
+    sctx.fillStyle = sunGrad;
+    sctx.beginPath(); sctx.arc(256, 256, 240, 0, Math.PI * 2); sctx.fill();
+    sctx.fillStyle = '#0d0622';
+    for (let i = 0; i < 7; i++) {
+      const y = 260 + i * 33;
+      const hCut = 5 + i * 3.1;
+      sctx.fillRect(0, y, 512, hCut);
+    }
+    const sunTex = new THREE.CanvasTexture(sunCanvas);
+    const sunMesh = new THREE.Mesh(new THREE.PlaneGeometry(78, 78), new THREE.MeshBasicMaterial({ map: sunTex, transparent: true, fog: false }));
+    sunMesh.position.set(0, 26, -195);
+    scene.add(sunMesh);
+
+    // Montagne laterali low-poly
+    const mtnMat = new THREE.MeshStandardMaterial({ color: 0x1a0b38, roughness: 0.9, metalness: 0.1, flatShading: true });
+    const mountains = [];
+    for (let i = 0; i < 18; i++) {
+      const side = i % 2 === 0 ? -1 : 1;
+      const height = 14 + Math.random() * 24;
+      const radius = 14 + Math.random() * 14;
+      const m = new THREE.Mesh(new THREE.ConeGeometry(radius, height, 5), mtnMat);
+      m.position.set(side * (26 + Math.random() * 26), height * 0.45 - 1, -i * 19 + 15);
+      m.rotation.y = Math.random() * Math.PI;
+      scene.add(m);
+      mountains.push(m);
+    }
+
+    // Strada + linee corsia + guard-rail neon
+    const road = new THREE.Mesh(
+      new THREE.PlaneGeometry(16.4, 300),
+      new THREE.MeshStandardMaterial({ color: 0x100b26, roughness: 0.45, metalness: 0.35 })
+    );
+    road.rotation.x = -Math.PI / 2;
+    road.position.set(0, 0, -110);
+    scene.add(road);
+
+    const grid = new THREE.GridHelper(260, 65, 0x00f5ff, 0x7209b7);
+    grid.position.set(0, 0.02, -110);
+    grid.scale.set(0.75, 1, 1);
+    scene.add(grid);
+
+    const dashes = [];
+    const dashGeo = new THREE.PlaneGeometry(0.24, 5.2);
+    const dashMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55 });
+    for (const lx of [-3.6, 0, 3.6]) {
+      for (let z = -220; z <= 14; z += 14) {
+        const d = new THREE.Mesh(dashGeo, dashMat);
+        d.rotation.x = -Math.PI / 2;
+        d.position.set(lx, 0.05, z);
+        scene.add(d);
+        dashes.push(d);
+      }
+    }
+
+    const railGeo = new THREE.BoxGeometry(0.28, 0.72, 300);
+    const railL = new THREE.Mesh(railGeo, new THREE.MeshBasicMaterial({ color: 0x00f5ff }));
+    railL.position.set(-7.9, 0.36, -110);
+    const railR = new THREE.Mesh(railGeo, new THREE.MeshBasicMaterial({ color: 0xff2a85 }));
+    railR.position.set(7.9, 0.36, -110);
+    scene.add(railL, railR);
+
+    // Auto giocatore scolpita
+    function createSportsCar(mainColor, accentColor, isPlayer = false) {
+      const g = new THREE.Group();
+      const chassisMat = new THREE.MeshStandardMaterial({ color: mainColor, metalness: 0.72, roughness: 0.22 });
+      const darkMat = new THREE.MeshStandardMaterial({ color: 0x0a0d1e, metalness: 0.85, roughness: 0.14 });
+      const glowMat = new THREE.MeshBasicMaterial({ color: accentColor });
+
+      const lower = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.55, 4.4), chassisMat);
+      lower.position.y = 0.58;
+      const upper = new THREE.Mesh(new THREE.BoxGeometry(1.56, 0.48, 2.15), darkMat);
+      upper.position.set(0, 1.04, -0.18);
+      const hoodStripe = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.04, 3.8), glowMat);
+      hoodStripe.position.set(0, 0.87, 0.15);
+
+      const wingPostL = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.42, 0.35), darkMat);
+      wingPostL.position.set(-0.72, 0.95, 1.85);
+      const wingPostR = wingPostL.clone(); wingPostR.position.x = 0.72;
+      const wing = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.1, 0.55), glowMat);
+      wing.position.set(0, 1.18, 1.9);
+
+      const tailMat = new THREE.MeshBasicMaterial({ color: 0xff1e56 });
+      const tailBar = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.16, 0.14), tailMat);
+      tailBar.position.set(0, 0.72, 2.21);
+
+      const headMat = new THREE.MeshBasicMaterial({ color: 0xe0fbfc });
+      const headL = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.14, 0.12), headMat);
+      headL.position.set(-0.72, 0.62, -2.21);
+      const headR = headL.clone(); headR.position.x = 0.72;
+
+      const wheelGeo = new THREE.CylinderGeometry(0.42, 0.42, 0.34, 14);
+      wheelGeo.rotateZ(Math.PI / 2);
+      const wheelMat = new THREE.MeshStandardMaterial({ color: 0x151520, roughness: 0.8 });
+      const wheels = [];
+      for (const [wx, wz] of [[-1.08, -1.35], [1.08, -1.35], [-1.08, 1.35], [1.08, 1.35]]) {
+        const wMesh = new THREE.Mesh(wheelGeo, wheelMat);
+        wMesh.position.set(wx, 0.42, wz);
+        g.add(wMesh);
+        wheels.push(wMesh);
+      }
+
+      g.add(lower, upper, hoodStripe, wingPostL, wingPostR, wing, tailBar, headL, headR);
+
+      let flameL = null, flameR = null, shieldMesh = null;
+      if (isPlayer) {
+        const flameGeo = new THREE.ConeGeometry(0.24, 1.5, 8);
+        flameGeo.rotateX(Math.PI / 2);
+        const flameMat = new THREE.MeshBasicMaterial({ color: 0x00f5ff, transparent: true, opacity: 0.85 });
+        flameL = new THREE.Mesh(flameGeo, flameMat);
+        flameL.position.set(-0.55, 0.56, 2.95);
+        flameR = flameL.clone();
+        flameR.position.x = 0.55;
+        flameL.visible = flameR.visible = false;
+
+        shieldMesh = new THREE.Mesh(
+          new THREE.SphereGeometry(2.75, 18, 14),
+          new THREE.MeshBasicMaterial({ color: 0x00f5ff, wireframe: true, transparent: true, opacity: 0.16 })
+        );
+        shieldMesh.scale.set(0.55, 0.42, 1.0);
+        shieldMesh.position.set(0, 0.82, 0);
+        g.add(flameL, flameR, shieldMesh);
+      }
+      return { group: g, wheels, tailMat, flameL, flameR, shieldMesh };
+    }
+
+    const playerCar = createSportsCar(0x0b1f3a, 0x00f5ff, true);
+    scene.add(playerCar.group);
+
+    // Particelle scintille
+    const sparks = [];
+    const sparkGeo = new THREE.BoxGeometry(0.22, 0.22, 0.22);
+    function spawnSparks(pos, color = 0xffd166, count = 14) {
+      for (let i = 0; i < count; i++) {
+        const m = new THREE.Mesh(sparkGeo, new THREE.MeshBasicMaterial({ color }));
+        m.position.copy(pos);
+        scene.add(m);
+        sparks.push({
+          mesh: m,
+          vx: (Math.random() - 0.5) * 18,
+          vy: 2 + Math.random() * 10,
+          vz: (Math.random() - 0.5) * 14,
+          life: 0.45 + Math.random() * 0.25
+        });
+      }
+    }
+
+    // Audio
+    let audioCtx = null;
+    function beep(freq = 680, dur = 0.08, type = 'sine', vol = 0.06) {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type; osc.frequency.value = freq;
+        gain.gain.value = vol;
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(); osc.stop(audioCtx.destination.currentTime + dur);
+      } catch (_) {}
+    }
+
+    const input = { left: false, right: false, nitro: false, brake: false, swipeX: 0 };
+    const player = { x: 0, vx: 0, shields: 2, nitro: 100, overheated: false, invuln: 0 };
+    let speed = 0, distance = 0, score = 0, spawnTimer = 0, hitStop = 0, shake = 0;
+    let bestScore = Number(localStorage.getItem('neondrive_best') || 0);
+    const entities = [];
+
+    document.querySelectorAll('.diff-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        difficulty = btn.dataset.diff;
+        document.getElementById('diffBadge').textContent = difficulty;
+      });
+    });
+
+    function bindHold(el, key) {
+      const set = v => e => { e.preventDefault(); input[key] = v; el.classList.toggle('active', v); };
+      el.addEventListener('pointerdown', set(true));
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => el.addEventListener(ev, set(false)));
+    }
+    bindHold(document.getElementById('btnLeft'), 'left');
+    bindHold(document.getElementById('btnRight'), 'right');
+    bindHold(document.getElementById('btnNitro'), 'nitro');
+    bindHold(document.getElementById('btnBrake'), 'brake');
+
+    window.addEventListener('keydown', e => {
+      if (e.code === 'ArrowLeft' || e.code === 'KeyA') input.left = true;
+      if (e.code === 'ArrowRight' || e.code === 'KeyD') input.right = true;
+      if (e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'KeyW') input.nitro = true;
+      if (e.code === 'ArrowDown' || e.code === 'KeyS') input.brake = true;
+    });
+    window.addEventListener('keyup', e => {
+      if (e.code === 'ArrowLeft' || e.code === 'KeyA') input.left = false;
+      if (e.code === 'ArrowRight' || e.code === 'KeyD') input.right = false;
+      if (e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'KeyW') input.nitro = false;
+      if (e.code === 'ArrowDown' || e.code === 'KeyS') input.brake = false;
+    });
+
+    let lastTouchX = null;
+    renderer.domElement.addEventListener('pointerdown', e => { lastTouchX = e.clientX; });
+    renderer.domElement.addEventListener('pointermove', e => {
+      if (lastTouchX === null) return;
+      const dx = e.clientX - lastTouchX;
+      lastTouchX = e.clientX;
+      input.swipeX = Math.max(-1.4, Math.min(1.4, input.swipeX + dx * 0.04));
+    });
+    renderer.domElement.addEventListener('pointerup', () => { lastTouchX = null; input.swipeX = 0; });
+    renderer.domElement.addEventListener('pointercancel', () => { lastTouchX = null; input.swipeX = 0; });
+
+    function clearEntities() {
+      while (entities.length) scene.remove(entities.pop().mesh);
+    }
+
+    function startGame() {
+      const cfg =
